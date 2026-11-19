@@ -133,6 +133,30 @@ clearBtn.addEventListener("click", function () {
 });
 
 btnModalSkip.addEventListener("click", () => {
+  getAvailableGenres().then((data) => {
+    const genres = data.genres;
+    const genresIds = genres.map((genre) => genre.id);
+
+    // Select some random Genres (between 7 & 12 (inclusive)) from the list of available genres
+    const randomGenresIds = [];
+    for (let i = 0; i < Math.floor(Math.random() * 6) + 7; i++) {
+      // Get a genre from the provided genresIds array at a random index
+      randomGenresIds.push(
+        genresIds[Math.floor(Math.random() * genresIds.length)],
+      );
+    }
+
+    // Get a unique list of genres from the randomGenresIds array
+    const uniqueGenresIds = [...new Set(randomGenresIds)];
+
+    // Fetch some random movies based on the uniqueGenresIds
+    loadingContainer.style.display = "block";
+    getMoviesByGenres(uniqueGenresIds)
+      .then((movies) => {
+        console.log(movies);
+      })
+      .catch((error) => console.error(error));
+  });
   genreSelectionModal.close();
 });
 
