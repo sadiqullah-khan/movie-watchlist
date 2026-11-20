@@ -132,58 +132,12 @@ clearBtn.addEventListener("click", function () {
   movieSearch.focus();
 });
 
-btnModalSkip.addEventListener("click", () => {
-  getAvailableGenres().then((data) => {
-    const genres = data.genres;
-    const genresIds = genres.map((genre) => genre.id);
-
-    // Select some random Genres (between 7 & 12 (inclusive)) from the list of available genres
-    const randomGenresIds = [];
-    for (let i = 0; i < Math.floor(Math.random() * 6) + 7; i++) {
-      // Get a genre from the provided genresIds array at a random index
-      randomGenresIds.push(
-        genresIds[Math.floor(Math.random() * genresIds.length)],
-      );
-    }
-
-    // Get a unique list of genres from the randomGenresIds array
-    const uniqueGenresIds = [...new Set(randomGenresIds)];
-
-    // Fetch some random movies based on the uniqueGenresIds
-    loadingContainer.style.display = "block";
-    getMoviesByGenres(uniqueGenresIds)
-      .then((movies) => {
-        console.log(movies);
-      })
-      .catch((error) => console.error(error));
-  });
-  genreSelectionModal.close();
-});
-
-// Get Genres
-async function getAvailableGenres() {
-  const response = await fetch(
-    `https://api.themoviedb.org/3/genre/movie/list`,
-    {
-      headers: {
-        Authorization: `Bearer ${apiAccessToken}`,
-        accept: "application/json",
-      },
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch genres list");
-  }
-
-  const data = await response.json();
-
-  return data;
-}
-
 // Get the available genres and insert them into the Genre Selection Modal Form
+let genresList = [];
 getAvailableGenres().then((data) => {
   const genres = data.genres;
+
+  genresList = [...genres];
 
   let genresHTML = ``;
 
@@ -194,6 +148,32 @@ getAvailableGenres().then((data) => {
     `;
   });
   genreSelectionForm.innerHTML = genresHTML;
+});
+
+btnModalSkip.addEventListener("click", () => {
+  const genresIds = genresList.map((genre) => genre.id);
+
+  // Select some random Genres (between 7 & 12 (inclusive)) from the list of available genres
+  const randomGenresIds = [];
+  for (let i = 0; i < Math.floor(Math.random() * 6) + 7; i++) {
+    // Get a genre from the provided genresIds array at a random index
+    randomGenresIds.push(
+      genresIds[Math.floor(Math.random() * genresIds.length)],
+    );
+  }
+
+  // Get a unique list of genres from the randomGenresIds array
+  const uniqueGenresIds = [...new Set(randomGenresIds)];
+
+  // Fetch some random movies based on the uniqueGenresIds
+  loadingContainer.style.display = "block";
+  getMoviesByGenres(uniqueGenresIds)
+    .then((movies) => {
+      console.log(movies);
+    })
+    .catch((error) => console.error(error));
+
+  genreSelectionModal.close();
 });
 
 btnModalNext.addEventListener("click", () => {
@@ -230,6 +210,27 @@ btnModalNext.addEventListener("click", () => {
   // Close the Modal
   genreSelectionModal.close();
 });
+
+// Get Genres
+async function getAvailableGenres() {
+  const response = await fetch(
+    `https://api.themoviedb.org/3/genre/movie/list`,
+    {
+      headers: {
+        Authorization: `Bearer ${apiAccessToken}`,
+        accept: "application/json",
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch genres list");
+  }
+
+  const data = await response.json();
+
+  return data;
+}
 
 async function getMoviesByGenres(genreIds) {
   const params = new URLSearchParams({
