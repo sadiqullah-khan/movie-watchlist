@@ -136,7 +136,6 @@ clearBtn.addEventListener("click", function () {
 let genresList = [];
 getAvailableGenres().then((data) => {
   const genres = data.genres;
-
   genresList = [...genres];
 
   let genresHTML = ``;
@@ -176,6 +175,13 @@ btnModalSkip.addEventListener("click", () => {
   genreSelectionModal.close();
 });
 
+// Convert simple Genre Ids into names
+function getGenreNames(genreIds) {
+  return genreIds.map((id) => {
+    return genresList.find((genre) => genre.id === id)?.name;
+  });
+}
+
 btnModalNext.addEventListener("click", () => {
   const selectedGenres = [];
 
@@ -203,7 +209,38 @@ btnModalNext.addEventListener("click", () => {
   loadingContainer.style.display = "block";
   getMoviesByGenres(selectedGenres)
     .then((movies) => {
-      console.log(movies);
+      // Render movies
+
+      let moviesByGenresHTML = ``;
+      movies.forEach((movie) => {
+        moviesByGenresHTML += `
+            <li id="movie" class="movie">
+              <img src="https://image.tmdb.org/t/p/original${movie.poster_path}" alt="" class="poster" />
+              <div class="description">
+                <header>
+                  <h1 class="title">${movie.original_title}</h1>
+                  <div class="ratings-container">
+                    <img src="images/star.svg" class="ratings-icon"/>
+                    <span class="ratings">${movie.vote_average.toFixed(1)}</span>
+                  </div>
+                </header>
+                <div class="details">
+                  <p class="type">${getGenreNames(movie.genre_ids).join(" ")}</p>
+                  <button class="btn-add-watchlist">
+                    <img src="images/plus.svg" />
+                    Watchlist
+                  </button>
+                </div>
+                <p class="plot">${movie.overview}</p>
+              </div>
+            </li>
+        `;
+      });
+
+      loadingContainer.style.display = "none";
+      movieList.style.display = "grid";
+
+      movieList.innerHTML = moviesByGenresHTML;
     })
     .catch((error) => console.error(error));
 
